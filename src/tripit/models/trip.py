@@ -5,13 +5,13 @@ from typing import Annotated
 
 from pydantic_xml import element
 
-from tripit.models._base import EXTENSION, TripItModel
+from tripit.models._base import EXTENSION, RequiredStr, TripItModel
 from tripit.models.common import Address, Invitees, TripPurposes
 from tripit.models.profile import Group
 
 
 class TripStatus(TripItModel, tag="TripStatus"):
-    status: str = element()
+    status: RequiredStr = element()
 
 
 class TripStatuses(TripItModel, tag="TripStatuses"):
@@ -19,8 +19,8 @@ class TripStatuses(TripItModel, tag="TripStatuses"):
 
 
 class TripCrsRemark(TripItModel, tag="TripCrsRemark"):
-    record_locator: str = element()
-    notes: str = element()
+    record_locator: RequiredStr = element()
+    notes: RequiredStr = element()
 
 
 class TripCrsRemarks(TripItModel, tag="TripCrsRemarks"):

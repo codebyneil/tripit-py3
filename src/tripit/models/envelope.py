@@ -6,7 +6,7 @@ from typing import Annotated
 
 from pydantic_xml import element
 
-from tripit.models._base import EXTENSION, TripItModel
+from tripit.models._base import EXTENSION, RequiredStr, TripItModel
 from tripit.models.common import PartnerAgency
 from tripit.models.objects import (
     ActivityObject,
@@ -31,14 +31,14 @@ from tripit.models.trip import Trip
 class Error(TripItModel, tag="Error"):
     code: int = element()
     detailed_error_code: Decimal | None = element(default=None)
-    description: str = element()
-    entity_type: str = element()
+    description: RequiredStr = element()
+    entity_type: RequiredStr = element()
     timestamp: datetime = element()
 
 
 class Warning(TripItModel, tag="Warning"):
-    description: str = element()
-    entity_type: str = element()
+    description: RequiredStr = element()
+    entity_type: RequiredStr = element()
     timestamp: datetime = element()
 
 

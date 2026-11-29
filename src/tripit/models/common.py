@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from pydantic_xml import attr, element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import RequiredStr, TripItModel
 
 
 class Address(TripItModel, tag="Address"):
@@ -81,8 +81,8 @@ class Agency(TripItModel, tag="Agency"):
 
 class PartnerAgency(TripItModel, tag="PartnerAgency"):
     partner_agency_id: str = element()
-    partner_agency_name: str = element()
-    partner_agency_short_name: str = element()
+    partner_agency_name: RequiredStr = element()
+    partner_agency_short_name: RequiredStr = element()
     partner_agency_logo_small_url: str | None = element(default=None)
     partner_agency_logo_medium_url: str | None = element(default=None)
     partner_agency_logo_large_url: str | None = element(default=None)

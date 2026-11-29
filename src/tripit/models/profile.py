@@ -5,15 +5,15 @@ from typing import Annotated
 
 from pydantic_xml import attr, element
 
-from tripit.models._base import EXTENSION, TripItModel
+from tripit.models._base import EXTENSION, RequiredStr, TripItModel
 from tripit.models.common import DateTime
 
 
 class ProfileEmailAddress(TripItModel, tag="ProfileEmailAddress"):
-    uuid: str = element()
-    uuid_ref: str = element()
+    uuid: RequiredStr = element()
+    uuid_ref: RequiredStr = element()
     email_ref: str | None = element(default=None)
-    address: str = element()
+    address: RequiredStr = element()
     is_auto_import: bool = element()
     is_confirmed: bool = element()
     is_primary: bool = element()
@@ -31,12 +31,12 @@ class ProfileEmailAddresses(TripItModel, tag="ProfileEmailAddresses"):
 
 
 class NotificationSetting(TripItModel, tag="NotificationSetting"):
-    code: str = element()
-    name: str = element()
-    type: str = element()
+    code: RequiredStr = element()
+    name: RequiredStr = element()
+    type: RequiredStr = element()
     is_enabled: bool = element()
     # Despite the `is_` prefix, the XSD types this as a string (tier label).
-    is_premium: str = element()
+    is_premium: RequiredStr = element()
 
 
 class NotificationSettings(TripItModel, tag="NotificationSettings"):
@@ -44,9 +44,9 @@ class NotificationSettings(TripItModel, tag="NotificationSettings"):
 
 
 class Group(TripItModel, tag="Group"):
-    display_name: str = element()
-    url: str = element()
-    unique_name: str = element()
+    display_name: RequiredStr = element()
+    url: RequiredStr = element()
+    unique_name: RequiredStr = element()
     is_free: bool = element()
 
 
@@ -55,7 +55,7 @@ class GroupMemberships(TripItModel, tag="GroupMemberships"):
 
 
 class AdditionalFactor(TripItModel, tag="AdditionalFactor"):
-    type: str = element()
+    type: RequiredStr = element()
     display_name: str | None = element(default=None)
 
 
@@ -90,7 +90,7 @@ class UserSettings(TripItModel, tag="UserSettings"):
 
 
 class BillingPeriod(TripItModel, tag="BillingPeriod"):
-    product_type_code: str = element()
+    product_type_code: RequiredStr = element()
     end_date: _dt.date = element()
     hard_end_date: _dt.date = element()
 
@@ -117,10 +117,10 @@ class Profile(TripItModel, tag="Profile"):
 
     is_client: bool = element()
     is_pro: bool = element()
-    screen_name: str = element()
-    public_display_name: str = element()
+    screen_name: RequiredStr = element()
+    public_display_name: RequiredStr = element()
     date_of_birth: _dt.date | None = element(default=None)
-    profile_url: str = element()
+    profile_url: RequiredStr = element()
     first_name: str | None = element(default=None)
     middle_name: str | None = element(default=None)
     last_name: str | None = element(default=None)
