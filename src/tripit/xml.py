@@ -22,6 +22,7 @@ from lxml import etree  # ty: ignore[import-not-found]  # lxml has no PEP 561 st
 from pydantic_xml import BaseXmlModel
 
 from tripit.exceptions import TripItValidationError
+from tripit.models._base import without_extensions
 
 _SCHEMA_DIR = Path(__file__).parent / "schemas"
 _REQUEST_XSD = _SCHEMA_DIR / "tripit-api-req-v1.xsd"
@@ -42,8 +43,12 @@ def build_request_xml(tag: str, model: BaseXmlModel) -> str:
     `tag` is the XSD element name the object is bound to (e.g. ``"AirObject"``).
     The payload is validated against the request schema before being returned;
     a schema violation raises `TripItValidationError`.
+
+    Fields tagged `EXTENSION` (elements TripIt emits that the XSD doesn't
+    declare) are left out, so an object fetched from the API can be sent
+    straight back to `replace_*`.
     """
-    inner = model.to_xml_tree(skip_empty=True)
+    inner = without_extensions(model).to_xml_tree(skip_empty=True)
     inner.tag = tag
     request = etree.Element("Request")
     request.append(inner)

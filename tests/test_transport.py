@@ -142,6 +142,27 @@ def test_envelope_with_error_raises_api_error() -> None:
 
 
 @respx.mock
+def test_error_with_empty_text_still_raises_api_error() -> None:
+    """Empty `description` / `entity_type` are schema-valid (required xs:string).
+
+    They used to fail model parsing, which hid the real API error behind a
+    `TripItValidationError`.
+    """
+    body = (
+        b"<Response><timestamp>1</timestamp><num_bytes>1</num_bytes>"
+        b"<Error><code>500</code><description/><entity_type/>"
+        b"<timestamp>2025-07-24T08:05:09Z</timestamp></Error></Response>"
+    )
+    respx.get("https://api.tripit.example/v1/get/trip/id/999").mock(
+        return_value=httpx.Response(200, content=body)
+    )
+    with _transport() as t, pytest.raises(TripItAPIError) as exc_info:
+        t.request_xml("GET", "/v1/get/trip/id/999")
+    assert exc_info.value.api_code == 500
+    assert exc_info.value.entity_type == ""
+
+
+@respx.mock
 def test_envelope_with_warning_is_logged_not_raised(caplog: pytest.LogCaptureFixture) -> None:
     respx.get("https://api.tripit.example/v1/list/trip").mock(
         return_value=httpx.Response(200, content=_load("warning_response.xml"))

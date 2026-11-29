@@ -14,10 +14,11 @@ the sequenced complex types.
 
 import datetime as _dt
 from decimal import Decimal
+from typing import Annotated
 
 from pydantic_xml import element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import EXTENSION, TripItModel
 from tripit.models.common import (
     Address,
     Agency,
@@ -115,7 +116,7 @@ class Emissions(TripItModel, tag="Emissions"):
 
 class AirSegment(TripItModel, tag="AirSegment"):
     status: FlightStatus | None = element(tag="Status", default=None)
-    emissions: Emissions | None = element(tag="Emissions", default=None)
+    emissions: Annotated[Emissions | None, EXTENSION] = element(tag="Emissions", default=None)
     seat_tracker_subscription: SeatTrackerSubscription | None = element(
         tag="SeatTrackerSubscription", default=None
     )
