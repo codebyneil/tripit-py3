@@ -1,10 +1,11 @@
 """Profile model and its many sub-types (all read-only in the TripIt API)."""
 
 import datetime as _dt
+from typing import Annotated
 
 from pydantic_xml import attr, element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import EXTENSION, TripItModel
 from tripit.models.common import DateTime
 
 
@@ -83,7 +84,7 @@ class AppleFoundationModel(TripItModel, tag="AppleFoundationModel"):
 
 class UserSettings(TripItModel, tag="UserSettings"):
     ai_import: AiImport | None = element(tag="AiImport", default=None)
-    apple_foundation_model: AppleFoundationModel | None = element(
+    apple_foundation_model: Annotated[AppleFoundationModel | None, EXTENSION] = element(
         tag="AppleFoundationModel", default=None
     )
 

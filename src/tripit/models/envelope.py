@@ -2,10 +2,11 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 
 from pydantic_xml import element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import EXTENSION, TripItModel
 from tripit.models.common import PartnerAgency
 from tripit.models.objects import (
     ActivityObject,
@@ -77,4 +78,4 @@ class Response(TripItModel, tag="Response"):
     # TripIt extension — NOT in tripit-api-res-v1.xsd, but emitted on list
     # responses (confirmed against the live API). Modelled so strict parsing
     # accepts it. (Opt-in response XSD validation will still flag it, by design.)
-    total_items: int | None = element(default=None)
+    total_items: Annotated[int | None, EXTENSION] = element(default=None)

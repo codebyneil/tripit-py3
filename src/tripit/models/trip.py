@@ -1,10 +1,11 @@
 """The Trip model and its read-only sub-structures."""
 
 from datetime import date
+from typing import Annotated
 
 from pydantic_xml import element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import EXTENSION, TripItModel
 from tripit.models.common import Address, Invitees, TripPurposes
 from tripit.models.profile import Group
 
@@ -61,5 +62,6 @@ class Trip(TripItModel, tag="Trip"):
     is_owner_traveler: bool | None = element(default=None)
     trip_statuses: TripStatuses | None = element(tag="TripStatuses", default=None)
     # TripIt extension — NOT in the published XSD, but emitted on every trip
-    # (confirmed against the live API). Modelled so strict parsing accepts it.
-    is_trip_owner_inner_circle_sharer: bool | None = element(default=None)
+    # (confirmed against the live API). Modelled so strict parsing accepts it;
+    # left out of <Request> payloads, which the request schema would reject.
+    is_trip_owner_inner_circle_sharer: Annotated[bool | None, EXTENSION] = element(default=None)
