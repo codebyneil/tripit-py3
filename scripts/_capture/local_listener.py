@@ -7,13 +7,13 @@ the OS temp dir; deleted after the listener exits). The browser will warn
 about the untrusted cert the first time — the user clicks through once.
 
 Flow:
-  1. We send `oauth_callback=https://127.0.0.1:<port>/callback` when fetching
-     the request token.
-  2. We open the authorize URL in the user's browser; they approve.
-  3. TripIt redirects them to our listener with
-     `oauth_token=<RT>&oauth_verifier=<V>` in the query string.
-  4. `wait_for_callback()` returns those params; the caller exchanges them
-     for an access token.
+  1. We open the authorize URL, carrying
+     `oauth_callback=https://127.0.0.1:<port>/callback`, in the user's
+     browser; they approve.
+  2. TripIt redirects them to our listener with `oauth_token=<RT>` in the
+     query string (TripIt is OAuth Core 1.0, so there is no verifier).
+  3. `wait_for_callback()` returns those params; the caller exchanges the
+     approved request token for an access token.
 
 The listener serves a single request and shuts itself down. Binds to
 127.0.0.1 only (never the public interface); silences default request
@@ -44,8 +44,8 @@ _SUCCESS_HTML = (
     b"h1{color:#0a7d3a}</style>\n"
     b"</head><body>\n"
     b"<h1>Authorized.</h1>\n"
-    b"<p>You can close this tab. The capture script has the verifier and "
-    b"will exchange it for an access token.</p>\n"
+    b"<p>You can close this tab. The capture script will exchange the "
+    b"approved request token for an access token.</p>\n"
     b"</body></html>\n"
 )
 
@@ -66,14 +66,14 @@ class _CallbackServer(http.server.HTTPSServer):
 
 
 class _CallbackHandler(http.server.BaseHTTPRequestHandler):
-    server: _CallbackServer  # type: ignore[assignment]
-
     def do_GET(self) -> None:
+        server = self.server
+        assert isinstance(server, _CallbackServer)
         parsed = urlsplit(self.path)
         # parse_qs gives list values; flatten to single values for our use.
         raw = parse_qs(parsed.query, keep_blank_values=True)
         flat = {k: v[0] for k, v in raw.items() if v}
-        self.server.captured_params = flat
+        server.captured_params = flat
 
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -83,7 +83,7 @@ class _CallbackHandler(http.server.BaseHTTPRequestHandler):
 
         # Schedule server shutdown from a fresh thread — shutdown() blocks until
         # serve_forever() returns, which can't happen from inside a handler.
-        threading.Thread(target=self.server.shutdown, daemon=True).start()
+        threading.Thread(target=server.shutdown, daemon=True).start()
 
     @override
     def log_message(self, format: str, *args: Any) -> None:

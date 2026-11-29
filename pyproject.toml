@@ -55,7 +55,7 @@ ignore = ["ANN401", "B008"]
 python-version = "3.14"
 
 [tool.ty.src]
-include = ["src"]
+include = ["src", "scripts"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --cov=tripit --cov-report=term-missing"

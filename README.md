@@ -216,12 +216,12 @@ on TripIt's developer console for the listener flow to work.
 ## Development
 
 ```bash
-uv sync                     # install + dev deps
+uv sync --all-extras        # install + dev deps (the `dev` extra)
 uv run pytest               # tests + coverage (skips live tests by default)
 uv run pytest -m live       # also hit the real TripIt API (requires creds)
 uv run ruff check .         # lint
 uv run ruff format .        # format
-uv run ty check src/        # type check
+uv run ty check             # type check (src/ and scripts/)
 uv run pre-commit install   # install hooks
 ```
 

@@ -19,7 +19,7 @@ import re
 from urllib.parse import urljoin
 
 import httpx
-from bs4 import BeautifulSoup, Tag  # ty: ignore[import-not-found]
+from bs4 import BeautifulSoup, Tag
 
 from scripts._capture.credentials import Credentials
 
@@ -101,7 +101,7 @@ def _find_approve_button(html: str) -> tuple[str, str] | None:
     for el in soup.find_all(("input", "button")):
         if not isinstance(el, Tag):
             continue
-        kind = (el.get("type") or "").lower()
+        kind = str(el.get("type") or "").lower()
         if kind not in ("submit", "button", ""):
             continue
         value = str(el.get("value") or el.get_text(strip=True) or "")

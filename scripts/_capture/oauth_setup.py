@@ -7,7 +7,7 @@ There are three ways to complete the user-approval step:
      developer console, then runs the capture script with that URL as the
      `oauth_callback`. The script opens the authorize URL in the user's
      browser and blocks on a tiny local HTTP server until TripIt redirects
-     the browser back with `oauth_token` + `oauth_verifier`. Synchronous
+     the browser back with `oauth_token`. Synchronous
      end-to-end — no manual copy/paste, no re-runs.
   2. **Programmatic login** (best-effort). `programmatic_login.py` tries
      to do the browser approval via httpx scraping. Usually blocked by
@@ -127,18 +127,17 @@ def ensure_access_token(
             logger.info("Access token cached to tripit_tokens.json")
             return tokens, access_token
 
-    # Phase 1: get a fresh request token. If we have a callback, register it
-    # with TripIt so the issued token is bound to it.
+    # Phase 1: get a fresh request token. TripIt is OAuth Core 1.0, so the
+    # callback is not sent here; it rides the authorize URL built below.
     effective_callback = callback_url
     if effective_callback is None and listen_port is not None:
         # HTTPS — TripIt's developer console rejects plain http callbacks.
         effective_callback = f"https://127.0.0.1:{listen_port}/callback"
 
-    logger.info("Fetching request token (oauth_callback=%s)...", effective_callback)
+    logger.info("Fetching request token...")
     request_token = get_request_token(
         creds.consumer_key,
         creds.consumer_secret,
-        oauth_callback=effective_callback,
         api_url=api_url,
     )
 
@@ -161,7 +160,7 @@ def ensure_access_token(
 
     # Localhost listener flow — open the URL, block on the callback.
     if listen_port is not None and effective_callback and "127.0.0.1" in effective_callback:
-        # Include oauth_callback on the authorize URL too — tripper's working
+        # Include oauth_callback on the authorize URL — tripper's working
         # Next.js implementation does this and TripIt seemingly requires it,
         # even though their docs say it's optional once registered.
         auth_url = authorization_url(
@@ -195,7 +194,6 @@ def ensure_access_token(
                 params.get("oauth_token"),
                 request_token.oauth_token,
             )
-        oauth_verifier = params.get("oauth_verifier")
 
         logger.info("Exchanging request token for access token...")
         access_token = get_access_token(
@@ -203,7 +201,6 @@ def ensure_access_token(
             creds.consumer_secret,
             request_token.oauth_token,
             request_token.oauth_token_secret,
-            oauth_verifier=oauth_verifier,
             api_url=api_url,
         )
         tokens = save_access_token(
