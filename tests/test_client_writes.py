@@ -70,6 +70,36 @@ def test_replace_trip_uses_path_id_and_posts_xml() -> None:
 
 
 @respx.mock
+def test_fetched_trip_with_extension_fields_can_be_replaced() -> None:
+    """get_trip -> edit -> replace_trip must work on what TripIt really returns.
+
+    TripIt emits `is_trip_owner_inner_circle_sharer`, which the request XSD
+    rejects; it has to be dropped from the payload rather than echoed back.
+    """
+    fetched = (
+        b"<Response><timestamp>1</timestamp><num_bytes>1</num_bytes><Trip>"
+        b"<id>111</id><display_name>Old name</display_name>"
+        b"<is_trip_owner_inner_circle_sharer>true</is_trip_owner_inner_circle_sharer>"
+        b"</Trip></Response>"
+    )
+    respx.get("https://api.tripit.example/v1/get/trip/id/111").mock(
+        return_value=httpx.Response(200, content=fetched)
+    )
+    route = respx.post("https://api.tripit.example/v1/replace/trip/id/111").mock(
+        return_value=httpx.Response(200, content=fetched)
+    )
+    with _client() as c:
+        trip = c.get_trip("111")
+        assert trip.is_trip_owner_inner_circle_sharer is True
+        trip.display_name = "New name"
+        c.replace_trip("111", trip)
+
+    doc = etree.fromstring(_form_field(route.calls.last.request.content, "xml").encode())
+    assert doc.findtext("Trip/display_name") == "New name"
+    assert doc.find("Trip/is_trip_owner_inner_circle_sharer") is None
+
+
+@respx.mock
 def test_delete_trip_uses_get_with_path_id() -> None:
     route = respx.get("https://api.tripit.example/v1/delete/trip/id/111").mock(
         return_value=httpx.Response(200, content=_EMPTY)

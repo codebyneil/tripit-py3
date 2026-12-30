@@ -1,13 +1,14 @@
-"""XML fixture round-trips + XSD conformance + known-deviation guard.
+"""XML fixture round-trips + type coverage + unknown-element guard.
 
 - `test_roundtrip_no_drift`: every good fixture parses, re-serializes, and
   reparses to an identical model.
 - `test_every_trip_data_type_is_modeled`: drive from the object XSD — every
   declared complexType must either have a model class or be on the documented
   exclusion list (collaboration / request-action types). This is what backs the
-  README's coverage claim.
-- `test_known_deviation_is_rejected`: TripIt's out-of-schema `<Emissions>` must
-  fail strict parsing (the deviation stays visible, not silently absorbed).
+  README's coverage claim. (Field-level conformance of those models lives in
+  `test_xsd_conformance.py`.)
+- `test_unknown_element_is_rejected`: an element the models don't declare must
+  fail strict parsing, so new drift stays visible instead of being absorbed.
 """
 
 from pathlib import Path
@@ -17,29 +18,12 @@ from lxml import etree
 from pydantic import ValidationError
 
 import tripit.models as models
+from tests.xsd_support import EXCLUDED_TYPES, OBJ_XSD, RENAMED
 from tripit.models import Response
 
 XML_DIR = Path(__file__).parent / "fixtures" / "xml"
-OBJ_XSD = Path(__file__).parent.parent / "src" / "tripit" / "schemas" / "tripit-api-obj-v1.xsd"
 
 GOOD_FIXTURES = sorted(p for p in XML_DIR.glob("*.xml") if p.name != "air_with_unknown_element.xml")
-
-# XSD complexTypes we deliberately don't model: collaboration / request-action
-# shapes (see docs/README.md "Coverage & intentional exclusions").
-EXCLUDED_TYPES = {
-    "Addresses",
-    "ConnectionRequest",
-    "EmailAddresses",
-    "EmailMessage",
-    "Invitation",
-    "TripInvitations",
-    "TripItemShare",
-    "TripShare",
-    "TravelGroupTripShare",
-}
-
-# XSD type name -> our class name where they differ.
-RENAMED = {"Object": "BaseObject", "ReservationObject": "BaseReservationObject"}
 
 
 @pytest.mark.parametrize("path", GOOD_FIXTURES, ids=lambda p: p.name)

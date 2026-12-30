@@ -49,6 +49,12 @@ operation that sends them:
 `tests/test_real_fixtures.py::test_every_trip_data_type_is_modeled` test enforces
 this split: any new XSD trip-data type with no model fails CI.
 
+The models are also checked against the XSDs **field by field** — names,
+attributes, cardinality, types, element order — and by round-tripping
+schema-valid documents generated from the XSDs. The handful of places where the
+models deliberately differ from the schema are pinned in those tests; see
+[Conformance tests & known deviations](docs/README.md#conformance-tests--known-deviations).
+
 ## Install
 
 Requires Python 3.14 or newer.

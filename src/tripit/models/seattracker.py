@@ -7,7 +7,7 @@ data models only — the library exposes no write action to create a subscriptio
 
 from pydantic_xml import element
 
-from tripit.models._base import TripItModel
+from tripit.models._base import RequiredStr, TripItModel
 from tripit.models.common import DateTime
 
 
@@ -19,7 +19,7 @@ class SeatTrackerSearch(TripItModel, tag="SeatTrackerSearch"):
     start_airport_code: str = element()
     end_airport_code: str = element()
     airline_code: str = element()
-    flight_number: str = element()
+    flight_number: RequiredStr = element()
     airline_phone_number: str | None = element(default=None)
     airline_url: str | None = element(default=None)
     deactivation_code: str | None = element(default=None)
@@ -99,7 +99,7 @@ class ITAircraftSeatMapAttributes(TripItModel, tag="Attributes"):
 
 
 class ITAircraftSeatMapSeat(TripItModel, tag="ITAircraftSeatMapSeat"):
-    code: str = element()
+    code: RequiredStr = element()
     status: str | None = element(default=None)
     attributes: ITAircraftSeatMapAttributes | None = element(tag="Attributes", default=None)
 
@@ -121,7 +121,7 @@ class _ITAircraftSeatMapRows(TripItModel, tag="ITAircraftSeatMapRows"):
 
 
 class ITAircraftSeatMapSection(TripItModel, tag="ITAircraftSeatMapSection"):
-    column_header: str = element()
+    column_header: RequiredStr = element()
     number: int = element()
     is_upper_deck: bool = element()
     rows_wrapper: _ITAircraftSeatMapRows | None = element(tag="ITAircraftSeatMapRows", default=None)

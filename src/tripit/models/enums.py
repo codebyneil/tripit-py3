@@ -84,6 +84,14 @@ class ImageMimeType(StrEnum):
     PDF = "application/pdf"
 
 
+class ImportTripPlanSharing(StrEnum):
+    """`ProfileEmailAddress.import_trip_plan_sharing`."""
+
+    CONCUR_SHARING_YES = "concur_sharing_yes"
+    CONCUR_SHARING_NO = "concur_sharing_no"
+    CONCUR_SHARING_NONE = "concur_sharing_none"
+
+
 class SeatPreference(StrEnum):
     """`SeatTrackerCriteria.seat_preferences` entry."""
 
